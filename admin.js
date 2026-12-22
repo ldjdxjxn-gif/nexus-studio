@@ -32,7 +32,22 @@
   const settingsForm = document.getElementById('settingsForm');
   const aiProviderSelect = document.getElementById('aiProviderSelect');
   const aiApiKeyInput = document.getElementById('aiApiKeyInput');
+  const tgUsernameInput = document.getElementById('tgUsernameInput');
+  const tgBotTokenInput = document.getElementById('tgBotTokenInput');
+  const tgChatIdInput = document.getElementById('tgChatIdInput');
+  const testTgBtn = document.getElementById('testTgBtn');
   const newAdminPass = document.getElementById('newAdminPass');
+
+  // Tabs & Activity View
+  const tabChatsBtn = document.getElementById('tabChatsBtn');
+  const tabActivityBtn = document.getElementById('tabActivityBtn');
+  const chatsView = document.getElementById('chatsView');
+  const activityView = document.getElementById('activityView');
+  const visitsList = document.getElementById('visitsList');
+  const visitsCount = document.getElementById('visitsCount');
+  const clearVisitsBtn = document.getElementById('clearVisitsBtn');
+  const allMessagesFeed = document.getElementById('allMessagesFeed');
+  const allMessagesCount = document.getElementById('allMessagesCount');
 
   function showToast(text) {
     toastEl.textContent = text;
@@ -60,6 +75,7 @@
     adminShell.classList.toggle('active', isAuthed);
     if (isAuthed) {
       renderOrders();
+      renderActivityView();
       if (activeOrderId) renderActiveChat();
     }
   }
@@ -219,12 +235,117 @@
   });
 
   // =========================================================================
+  // Tabs & Activity / All Messages View
+  // =========================================================================
+  function switchTab(tab) {
+    const isChats = tab === 'chats';
+    chatsView.style.display = isChats ? 'grid' : 'none';
+    activityView.style.display = isChats ? 'none' : 'grid';
+    tabChatsBtn.className = `btn btn-sm ${isChats ? 'btn-primary' : 'btn-secondary'}`;
+    tabActivityBtn.className = `btn btn-sm ${!isChats ? 'btn-primary' : 'btn-secondary'}`;
+    if (!isChats) renderActivityView();
+  }
+
+  tabChatsBtn.addEventListener('click', () => switchTab('chats'));
+  tabActivityBtn.addEventListener('click', () => switchTab('activity'));
+
+  clearVisitsBtn.addEventListener('click', () => {
+    store.clearVisits();
+    renderActivityView();
+    showToast('Журнал посещений очищен');
+  });
+
+  function renderActivityView() {
+    const visits = store.getVisits();
+    visitsCount.textContent = visits.length;
+    if (visits.length === 0) {
+      visitsList.innerHTML = `<div style="text-align:center; padding: 28px; color: var(--text-muted);">Посещений пока нет</div>`;
+    } else {
+      visitsList.innerHTML = visits
+        .map(
+          (v) => `
+          <div class="order-item" style="cursor: default;">
+            <div class="order-item-top">
+              <strong>Гость ${escapeHtml(v.clientId)}</strong>
+              <span class="tag">${formatTime(v.time)}</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--accent-secondary); margin-bottom: 4px;">
+              ${escapeHtml(v.action)}
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">
+              Экран: ${escapeHtml(v.screen)} · ${escapeHtml(v.device)}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    const orders = store.getOrders();
+    const feed = [];
+    orders.forEach((o) => {
+      (o.messages || []).forEach((m) => {
+        if (m.sender === 'client') {
+          feed.push({
+            orderId: o.id,
+            clientName: o.clientName,
+            contact: o.contact,
+            budget: o.budget,
+            siteTypeLabel: o.siteTypeLabel,
+            text: m.text,
+            time: m.time,
+          });
+        }
+      });
+    });
+    feed.sort((a, b) => new Date(b.time) - new Date(a.time));
+    allMessagesCount.textContent = feed.length;
+
+    if (feed.length === 0) {
+      allMessagesFeed.innerHTML = `<div style="text-align:center; padding: 28px; color: var(--text-muted);">Сообщений от покупателей пока нет</div>`;
+    } else {
+      allMessagesFeed.innerHTML = feed
+        .map(
+          (item) => `
+          <div class="order-item feed-jump" data-id="${item.orderId}">
+            <div class="order-item-top">
+              <strong>${escapeHtml(item.clientName)} (${item.orderId})</strong>
+              <span class="tag">${formatTime(item.time)}</span>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--accent-secondary); margin-bottom: 6px;">
+              ${escapeHtml(item.siteTypeLabel)} · ${escapeHtml(item.budget)} · ${escapeHtml(item.contact)}
+            </div>
+            <div style="font-size: 0.86rem; color: var(--text-primary); margin-bottom: 8px;">
+              ${escapeHtml(item.text).replace(/\n/g, '<br>')}
+            </div>
+            <span style="font-size: 0.78rem; color: var(--accent-secondary);">Нажмите, чтобы открыть чат →</span>
+          </div>
+        `
+        )
+        .join('');
+
+      allMessagesFeed.querySelectorAll('.feed-jump').forEach((el) => {
+        el.addEventListener('click', () => {
+          activeOrderId = el.dataset.id;
+          store.markRead(activeOrderId, 'admin');
+          switchTab('chats');
+          renderOrders();
+          renderActiveChat();
+        });
+      });
+    }
+  }
+
+  // =========================================================================
   // Settings Modal
   // =========================================================================
   openSettingsBtn.addEventListener('click', () => {
     const s = store.getSettings();
     aiProviderSelect.value = s.aiProvider || 'builtin';
     aiApiKeyInput.value = s.aiApiKey || '';
+    tgUsernameInput.value = s.telegramUsername || 'lolkaa123';
+    tgBotTokenInput.value = s.telegramBotToken || '';
+    tgChatIdInput.value = s.telegramChatId || '';
     newAdminPass.value = '';
     settingsModal.classList.add('open');
   });
@@ -233,11 +354,23 @@
     settingsModal.classList.remove('open');
   });
 
+  testTgBtn.addEventListener('click', async () => {
+    store.saveSettings({
+      telegramBotToken: tgBotTokenInput.value.trim(),
+      telegramChatId: tgChatIdInput.value.trim(),
+    });
+    const ok = await store.sendTelegramNotification('✅ Тестовое уведомление от NEXUS STUDIO! Заказы и сообщения будут приходить сюда.');
+    showToast(ok ? '✅ Тест отправлен в Telegram!' : '❌ Ошибка: проверьте Bot Token и Chat ID');
+  });
+
   settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const patch = {
       aiProvider: aiProviderSelect.value,
       aiApiKey: aiApiKeyInput.value.trim(),
+      telegramUsername: tgUsernameInput.value.trim() || 'lolkaa123',
+      telegramBotToken: tgBotTokenInput.value.trim(),
+      telegramChatId: tgChatIdInput.value.trim(),
     };
     if (newAdminPass.value.trim()) {
       patch.adminPass = newAdminPass.value.trim();
@@ -257,6 +390,7 @@
       }
     }
     renderOrders();
+    renderActivityView();
     if (activeOrderId) renderActiveChat();
   });
 

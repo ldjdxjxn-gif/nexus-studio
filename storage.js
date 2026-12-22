@@ -78,7 +78,7 @@ window.StudioStore = (function () {
       siteType: orderData.siteType,
       siteTypeLabel: orderData.siteTypeLabel,
       options: orderData.options || [],
-      budget: orderData.budget,
+      budget: '5 000 ₽',
       deadline: orderData.deadline,
       description: orderData.description,
       status: 'new', // new | discussing | in_progress | done
@@ -158,6 +158,20 @@ window.StudioStore = (function () {
 
   function deleteOrder(orderId) {
     const orders = getOrders().filter((o) => o.id !== orderId);
+    saveOrders(orders);
+  }
+
+  function deleteMessage(orderId, messageId) {
+    const orders = getOrders();
+    const order = orders.find((o) => o.id === orderId);
+    if (!order) return null;
+    order.messages = (order.messages || []).filter((m) => m.id !== messageId);
+    saveOrders(orders);
+    return order;
+  }
+
+  function clearAllUnread() {
+    const orders = getOrders().map((o) => ({ ...o, unreadByAdmin: 0 }));
     saveOrders(orders);
   }
 
@@ -255,6 +269,8 @@ window.StudioStore = (function () {
     markRead,
     updateOrderStatus,
     deleteOrder,
+    deleteMessage,
+    clearAllUnread,
     createDemoOrder,
     getVisits,
     logVisit,

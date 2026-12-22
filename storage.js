@@ -6,7 +6,7 @@ window.StudioStore = (function () {
   const KEYS = {
     ORDERS: 'nexus_studio_orders_v1',
     CLIENT_ID: 'nexus_studio_client_id_v1',
-    SETTINGS: 'nexus_studio_settings_v1',
+    SETTINGS: 'nexus_studio_settings_v2',
     ADMIN_AUTH: 'nexus_studio_admin_session_v1',
   };
 
@@ -15,8 +15,8 @@ window.StudioStore = (function () {
     : null;
 
   const defaultSettings = {
-    adminLogin: 'admin',
-    adminPass: 'studio2026',
+    adminLogin: 'lolka123',
+    adminPass: '@kompo682',
     aiProvider: 'builtin', // 'builtin' | 'openai' | 'gemini'
     aiApiKey: '',
     studioName: 'NEXUS STUDIO',

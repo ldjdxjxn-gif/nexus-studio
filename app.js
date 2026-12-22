@@ -57,19 +57,15 @@
   // =========================================================================
   function updateCalculator() {
     const selectedOpt = siteTypeSelect.options[siteTypeSelect.selectedIndex];
-    const basePrice = Number(selectedOpt.dataset.price || 0);
     const baseName = selectedOpt.textContent.split(' (')[0];
-
-    let total = basePrice;
-    const rows = [`<li><span>${baseName}</span><strong>${formatPrice(basePrice)}</strong></li>`];
+    const total = 5000;
+    const rows = [`<li><span>${baseName}</span><strong>5 000 ₽</strong></li>`];
 
     addonChecks.forEach((chk) => {
       const chip = chk.closest('.option-chip');
       if (chk.checked) {
         chip.classList.add('selected');
-        const p = Number(chk.dataset.price || 0);
-        total += p;
-        rows.push(`<li><span>+ ${chk.value}</span><strong>${formatPrice(p)}</strong></li>`);
+        rows.push(`<li><span>+ ${chk.value}</span><strong>Включено</strong></li>`);
       } else {
         chip.classList.remove('selected');
       }
@@ -276,7 +272,7 @@
         siteType: 'landing',
         siteTypeLabel: 'Консультация / Заказ',
         options: [],
-        budget: 'Уточняется',
+        budget: '5 000 ₽',
         deadline: 'Обсуждается',
         description: text,
       });

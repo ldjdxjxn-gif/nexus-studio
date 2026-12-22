@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS STUDIO — Создание сайтов с ИИ и анимациями</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-scene">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+    <div class="bg-grid"></div>
+    <canvas id="bg-canvas"></canvas>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-mark">N</span>
+        <span>NEXUS <span class="gradient-text">STUDIO</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#services">Тарифы</a></li>
+        <li><a href="#portfolio">Работы</a></li>
+        <li><a href="#order">Заказать сайт</a></li>
+        <li><a href="admin.html">Админ-панель</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button id="navChatBtn" class="btn btn-secondary btn-sm badge-dot">
+          💬 Чат с мастером
+        </button>
+        <a href="#order" class="btn btn-primary btn-sm">Заказать</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-pill">
+        <span>✨</span> Веб-разработка нового поколения + ИИ-интеграции
+      </div>
+      <h1>
+        Создаём сайты, которые
+        <span class="gradient-text-animated">восхищают и продают</span>
+      </h1>
+      <p>
+        От стильных лендингов до сложных веб-сервисов с живыми анимациями,
+        приватной админ-панелью и встроенной нейросетью для ваших клиентов.
+      </p>
+      <div class="hero-buttons">
+        <a href="#order" class="btn btn-primary">🚀 Рассчитать и заказать сайт</a>
+        <button id="heroAiBtn" class="btn btn-secondary">🤖 Спросить ИИ-консультанта</button>
+      </div>
+
+      <div class="hero-stats reveal">
+        <div class="stat-card">
+          <div class="stat-num">5–14 дней</div>
+          <div class="stat-label">Средний срок запуска</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">ИИ-помощник на сайте</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Адаптив и анимации</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services / Pricing -->
+  <section id="services">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Выберите формат <span class="gradient-text">вашего сайта</span></h2>
+        <p>Нажмите на подходящий тариф — он автоматически подставится в конструктор заказа</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="glass-card pricing-card reveal">
+          <div class="pricing-icon">⚡</div>
+          <h3>Лендинг</h3>
+          <p class="pricing-desc">Идеально для запуска продукта, рекламы или презентации услуги.</p>
+          <div class="pricing-price">15 000 ₽ <span>/ от</span></div>
+          <ul class="pricing-features">
+            <li>Уникальный дизайн и анимации</li>
+            <li>Форма заявки и мессенджеры</li>
+            <li>Полная адаптация под смартфоны</li>
+            <li>Срок разработки: 5–7 дней</li>
+          </ul>
+          <button class="btn btn-secondary select-plan" data-type="landing" data-price="15000" data-label="Лендинг">
+            Выбрать лендинг
+          </button>
+        </div>
+
+        <div class="glass-card pricing-card featured reveal">
+          <div class="popular-tag">Популярный</div>
+          <div class="pricing-icon">🏢</div>
+          <h3>Корпоративный сайт</h3>
+          <p class="pricing-desc">Многостраничный сайт компании с каталогом услуг и блогом.</p>
+          <div class="pricing-price">35 000 ₽ <span>/ от</span></div>
+          <ul class="pricing-features">
+            <li>До 8 уникальных страниц</li>
+            <li>Плавные scroll-анимации</li>
+            <li>SEO-база и высокая скорость</li>
+            <li>Срок разработки: 10–14 дней</li>
+          </ul>
+          <button class="btn btn-primary select-plan" data-type="corporate" data-price="35000" data-label="Корпоративный сайт">
+            Выбрать тариф
+          </button>
+        </div>
+
+        <div class="glass-card pricing-card reveal">
+          <div class="pricing-icon">🛍️</div>
+          <h3>Интернет-магазин</h3>
+          <p class="pricing-desc">Полноценная витрина товаров с корзиной, фильтрами и админкой.</p>
+          <div class="pricing-price">60 000 ₽ <span>/ от</span></div>
+          <ul class="pricing-features">
+            <li>Каталог, фильтры и поиск</li>
+            <li>Корзина и приём заказов</li>
+            <li>Личный кабинет и админ-панель</li>
+            <li>Срок разработки: 14–21 день</li>
+          </ul>
+          <button class="btn btn-secondary select-plan" data-type="shop" data-price="60000" data-label="Интернет-магазин">
+            Выбрать магазин
+          </button>
+        </div>
+
+        <div class="glass-card pricing-card reveal">
+          <div class="pricing-icon">🧠</div>
+          <h3>Веб-сервис / SaaS</h3>
+          <p class="pricing-desc">Индивидуальный веб-продукт с нейросетью, API и сложной логикой.</p>
+          <div class="pricing-price">95 000 ₽ <span>/ от</span></div>
+          <ul class="pricing-features">
+            <li>Интеграция ИИ (OpenAI / Gemini)</li>
+            <li>Личные кабинеты и роли</li>
+            <li>Чат реального времени</li>
+            <li>Срок разработки: от 21 дня</li>
+          </ul>
+          <button class="btn btn-secondary select-plan" data-type="saas" data-price="95000" data-label="Веб-сервис / SaaS">
+            Выбрать сервис
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio -->
+  <section id="portfolio">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Примеры <span class="gradient-text">реализованных проектов</span></h2>
+        <p>Каждый проект создаётся с нуля под задачи бизнеса</p>
+      </div>
+
+      <div class="portfolio-grid">
+        <div class="glass-card portfolio-card reveal">
+          <div class="portfolio-preview p1">
+            <div class="mock-window">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <div class="mock-line accent"></div>
+              <div class="mock-line" style="width: 85%;"></div>
+              <div class="mock-line" style="width: 65%;"></div>
+            </div>
+          </div>
+          <div class="portfolio-body">
+            <h3>AURA AI — Платформа нейросетей</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 6px;">
+              Интерактивный SaaS-лендинг с 3D-фоном и встроенным демо-чатом.
+            </p>
+            <div class="portfolio-tags">
+              <span class="tag">Canvas 3D</span>
+              <span class="tag">AI Chat</span>
+              <span class="tag">7 дней</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card portfolio-card reveal">
+          <div class="portfolio-preview p2">
+            <div class="mock-window">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <div class="mock-line accent"></div>
+              <div class="mock-line" style="width: 90%;"></div>
+              <div class="mock-line" style="width: 50%;"></div>
+            </div>
+          </div>
+          <div class="portfolio-body">
+            <h3>VORTEX SHOP — Магазин гаджетов</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 6px;">
+              Интернет-магазин с умным поиском, корзиной и админкой заказов.
+            </p>
+            <div class="portfolio-tags">
+              <span class="tag">E-Commerce</span>
+              <span class="tag">Admin Panel</span>
+              <span class="tag">18 дней</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card portfolio-card reveal">
+          <div class="portfolio-preview p3">
+            <div class="mock-window">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <div class="mock-line accent"></div>
+              <div class="mock-line" style="width: 75%;"></div>
+              <div class="mock-line" style="width: 80%;"></div>
+            </div>
+          </div>
+          <div class="portfolio-body">
+            <h3>CYBERFIT — Фитнес-клуб будущего</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 6px;">
+              Яркий промо-сайт с расписанием, онлайн-записью и личным кабинетом.
+            </p>
+            <div class="portfolio-tags">
+              <span class="tag">Animations</span>
+              <span class="tag">Booking</span>
+              <span class="tag">10 дней</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Section -->
+  <section id="order">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Оформить <span class="gradient-text">заказ на сайт</span></h2>
+        <p>Заполните форму — заявка сразу попадёт в админ-панель, и вы сможете общаться с разработчиком в живом чате</p>
+      </div>
+
+      <div class="order-wrapper">
+        <form id="orderForm" class="glass-card order-form-card reveal">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="clientName">Ваше имя *</label>
+              <input id="clientName" type="text" placeholder="Например, Дмитрий" required />
+            </div>
+            <div class="form-group">
+              <label for="clientContact">Telegram или Email *</label>
+              <input id="clientContact" type="text" placeholder="@username или mail@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="siteType">Тип сайта</label>
+              <select id="siteType">
+                <option value="landing" data-price="15000">Лендинг (от 15 000 ₽)</option>
+                <option value="corporate" data-price="35000" selected>Корпоративный сайт (от 35 000 ₽)</option>
+                <option value="shop" data-price="60000">Интернет-магазин (от 60 000 ₽)</option>
+                <option value="saas" data-price="95000">Веб-сервис / SaaS (от 95 000 ₽)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="deadline">Желаемый срок</label>
+              <select id="deadline">
+                <option value="Стандартный (1–3 недели)">Стандартный (1–3 недели)</option>
+                <option value="Срочный (5–7 дней)">Срочный (5–7 дней)</option>
+                <option value="Не спешу (до месяца)">Не спешу (до месяца)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Дополнительные модули</label>
+            <div class="options-grid">
+              <label class="option-chip">
+                <input type="checkbox" class="addon-check" value="ИИ-консультант" data-price="12000" />
+                <span>🤖 ИИ-консультант (+12 000 ₽)</span>
+              </label>
+              <label class="option-chip">
+                <input type="checkbox" class="addon-check" value="Админ-панель" data-price="10000" />
+                <span>🔐 Админ-панель (+10 000 ₽)</span>
+              </label>
+              <label class="option-chip">
+                <input type="checkbox" class="addon-check" value="Анимации Pro" data-price="8000" />
+                <span>✨ Анимации Pro (+8 000 ₽)</span>
+              </label>
+              <label class="option-chip">
+                <input type="checkbox" class="addon-check" value="SEO-пакет" data-price="6000" />
+                <span>📈 SEO-пакет (+6 000 ₽)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Расскажите о вашем проекте</label>
+            <textarea id="description" placeholder="Опишите нишу, примеры сайтов которые нравятся, или особые пожелания..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">
+            🚀 Отправить заказ и открыть чат с мастером
+          </button>
+        </form>
+
+        <aside class="glass-card order-summary-card reveal">
+          <div style="font-size: 0.85rem; color: var(--accent-secondary); font-weight: 600;">КАЛЬКУЛЯТОР ПРОЕКТА</div>
+          <div id="summaryPrice" class="summary-price gradient-text">35 000 ₽</div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">Ориентировочная стоимость разработки</p>
+
+          <ul id="summaryList" class="summary-list">
+            <li><span>Базовый тариф</span><strong>35 000 ₽</strong></li>
+          </ul>
+
+          <div style="padding: 14px; border-radius: 12px; background: rgba(124, 92, 255, 0.1); border: 1px solid rgba(124, 92, 255, 0.25); font-size: 0.85rem; color: var(--text-secondary);">
+            💡 Не уверены, что выбрать? Спросите нашего <strong>ИИ-консультанта</strong> — он подскажет оптимальный вариант за 10 секунд.
+          </div>
+          <button id="summaryAiBtn" type="button" class="btn btn-secondary" style="width: 100%; margin-top: 14px;">
+            🤖 Консультация с нейросетью
+          </button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>© 2026 NEXUS STUDIO — Разработка современных сайтов и веб-сервисов · <a href="admin.html">Вход для владельца (Админ-панель)</a></p>
+    </div>
+  </footer>
+
+  <!-- Floating Buttons Dock -->
+  <div class="floating-dock">
+    <button id="toggleClientChatBtn" class="dock-btn chat-btn badge-dot">
+      💬 Чат с мастером
+    </button>
+    <button id="toggleAiBtn" class="dock-btn ai-btn">
+      🤖 ИИ-консультант
+    </button>
+  </div>
+
+  <!-- AI Consultant Panel -->
+  <div id="aiPanel" class="glass-card chat-panel">
+    <div class="chat-header">
+      <div class="chat-title-wrap">
+        <div class="avatar-circle">AI</div>
+        <div>
+          <div style="font-weight: 700; font-size: 0.95rem;">Нейросеть NEXUS</div>
+          <div class="chat-status">Онлайн · отвечает мгновенно</div>
+        </div>
+      </div>
+      <button class="chat-close" data-close="aiPanel">×</button>
+    </div>
+
+    <div id="aiMessages" class="chat-messages">
+      <div class="msg bot">
+        Привет! Я ИИ-консультант студии. Помогу выбрать сайт, рассчитать стоимость и сроки. О чём расскажете?
+      </div>
+    </div>
+
+    <div class="quick-prompts">
+      <button class="quick-chip" data-q="Сколько стоит сайт?">💰 Цены</button>
+      <button class="quick-chip" data-q="Какие сроки разработки?">⏱️ Сроки</button>
+      <button class="quick-chip" data-q="Хочу интернет-магазин">🛍️ Магазин</button>
+      <button class="quick-chip" data-q="Как проходит работа?">📋 Этапы</button>
+    </div>
+
+    <form id="aiForm" class="chat-input-bar">
+      <input id="aiInput" type="text" placeholder="Задайте вопрос нейросети..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-icon">➤</button>
+    </form>
+  </div>
+
+  <!-- Client <-> Admin Direct Chat Panel -->
+  <div id="clientChatPanel" class="glass-card chat-panel">
+    <div class="chat-header">
+      <div class="chat-title-wrap">
+        <div class="avatar-circle" style="background: linear-gradient(135deg, #ff3cac, #7c5cff); color: #fff;">М</div>
+        <div>
+          <div style="font-weight: 700; font-size: 0.95rem;">Чат с разработчиком</div>
+          <div id="clientChatOrderBadge" class="chat-status">Личный диалог</div>
+        </div>
+      </div>
+      <button class="chat-close" data-close="clientChatPanel">×</button>
+    </div>
+
+    <div id="clientChatMessages" class="chat-messages"></div>
+
+    <form id="clientChatForm" class="chat-input-bar">
+      <input id="clientChatInput" type="text" placeholder="Напишите сообщение мастеру..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-icon">➤</button>
+    </form>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="bg-animation.js"></script>
+  <script src="ai-consultant.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

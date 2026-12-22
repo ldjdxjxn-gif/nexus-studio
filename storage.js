@@ -8,6 +8,7 @@ window.StudioStore = (function () {
     CLIENT_ID: 'nexus_studio_client_id_v1',
     SETTINGS: 'nexus_studio_settings_v2',
     ADMIN_AUTH: 'nexus_studio_admin_session_v1',
+    VISITS: 'nexus_studio_visits_v1',
   };
 
   const channel = typeof BroadcastChannel !== 'undefined'
@@ -20,6 +21,9 @@ window.StudioStore = (function () {
     aiProvider: 'builtin', // 'builtin' | 'openai' | 'gemini'
     aiApiKey: '',
     studioName: 'NEXUS STUDIO',
+    telegramUsername: 'lolkaa123',
+    telegramBotToken: '',
+    telegramChatId: '',
   };
 
   function getSettings() {
@@ -99,6 +103,9 @@ window.StudioStore = (function () {
 
     orders.unshift(newOrder);
     saveOrders(orders);
+    sendTelegramNotification(
+      `🆕 Новый заказ ${newOrder.id}!\n👤 Клиент: ${newOrder.clientName}\n📞 Контакт: ${newOrder.contact}\n🌐 Тип: ${newOrder.siteTypeLabel}\n💰 Цена: ${newOrder.budget}\n⏱️ Срок: ${newOrder.deadline}\n📝 Описание: ${newOrder.description || '—'}`
+    );
     return newOrder;
   }
 
@@ -123,6 +130,11 @@ window.StudioStore = (function () {
 
     saveOrders(orders);
     notify('new_message', { orderId, sender, msg });
+    if (sender === 'client') {
+      sendTelegramNotification(
+        `💬 Новое сообщение от ${order.clientName} (${order.id}):\n${text}\n📞 Контакт: ${order.contact}`
+      );
+    }
     return order;
   }
 
@@ -157,7 +169,7 @@ window.StudioStore = (function () {
       siteType: 'shop',
       siteTypeLabel: 'Интернет-магазин',
       options: ['ИИ-консультант', 'Админ-панель', 'Анимации Pro'],
-      budget: '78 000 ₽',
+      budget: '5 000 ₽',
       deadline: '14–21 день',
       description: 'Нужен современный магазин кроссовок с красивыми анимациями и ИИ-помощником по подбору размера.',
     });
@@ -180,6 +192,58 @@ window.StudioStore = (function () {
     });
   }
 
+  function getVisits() {
+    try {
+      const raw = localStorage.getItem(KEYS.VISITS);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function logVisit(info) {
+    const visits = getVisits();
+    const visit = {
+      id: 'vis_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      clientId: info.clientId || getOrCreateClientId(),
+      time: new Date().toISOString(),
+      device: info.device || navigator.userAgent.slice(0, 80),
+      screen: info.screen || `${window.screen.width}x${window.screen.height}`,
+      action: info.action || 'Зашёл на сайт',
+    };
+    visits.unshift(visit);
+    if (visits.length > 100) visits.length = 100;
+    localStorage.setItem(KEYS.VISITS, JSON.stringify(visits));
+    notify('visit_logged', visit);
+    return visit;
+  }
+
+  function clearVisits() {
+    localStorage.setItem(KEYS.VISITS, '[]');
+    notify('visit_logged', null);
+  }
+
+  async function sendTelegramNotification(text) {
+    const s = getSettings();
+    if (!s.telegramBotToken || !s.telegramChatId) return false;
+    try {
+      const res = await fetch(
+        `https://api.telegram.org/bot${encodeURIComponent(s.telegramBotToken)}/sendMessage`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: s.telegramChatId,
+            text,
+          }),
+        }
+      );
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   return {
     KEYS,
     getSettings,
@@ -192,6 +256,10 @@ window.StudioStore = (function () {
     updateOrderStatus,
     deleteOrder,
     createDemoOrder,
+    getVisits,
+    logVisit,
+    clearVisits,
+    sendTelegramNotification,
     subscribe,
   };
 })();

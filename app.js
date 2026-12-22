@@ -290,6 +290,35 @@
     navChatBtn.classList.toggle('active', !!hasUnread);
   }
 
+  // Admin "Enter as Client" mode indicator
+  if (window.location.search.includes('as_client=1')) {
+    showToast('👤 Вы зашли на сайт как клиент');
+    const backBtn = document.createElement('a');
+    backBtn.href = 'admin.html';
+    backBtn.className = 'btn btn-secondary btn-sm';
+    backBtn.textContent = '🔐 Вернуться в админ-панель';
+    backBtn.style.cssText = 'position:fixed; bottom:24px; left:24px; z-index:900;';
+    document.body.appendChild(backBtn);
+  }
+
+  let lastClientMsgCount = (() => {
+    const o = getMyLatestOrder();
+    return o && o.messages ? o.messages.length : 0;
+  })();
+
+  function syncClientState(fromEvent) {
+    const order = getMyLatestOrder();
+    const count = order && order.messages ? order.messages.length : 0;
+    if (fromEvent || count !== lastClientMsgCount) {
+      if (count > lastClientMsgCount && !clientChatPanel.classList.contains('open')) {
+        showToast('💬 Новое сообщение от администратора!');
+      }
+      lastClientMsgCount = count;
+      renderClientChat();
+      updateUnreadIndicators();
+    }
+  }
+
   store.subscribe((evt) => {
     if (evt.type === 'new_message' && evt.payload?.sender === 'admin') {
       if (clientChatPanel.classList.contains('open')) {
@@ -299,9 +328,10 @@
         showToast('💬 Новое сообщение от разработчика!');
       }
     }
-    renderClientChat();
-    updateUnreadIndicators();
+    syncClientState(true);
   });
+
+  setInterval(() => syncClientState(false), 1500);
 
   renderClientChat();
   updateUnreadIndicators();

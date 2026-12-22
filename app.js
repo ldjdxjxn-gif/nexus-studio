@@ -5,6 +5,9 @@
   const store = window.StudioStore;
   const clientId = store.getOrCreateClientId();
 
+  // Log visitor entry
+  store.logVisit({ clientId, action: 'Открыл главную страницу' });
+
   // Elements
   const siteTypeSelect = document.getElementById('siteType');
   const addonChecks = document.querySelectorAll('.addon-check');
@@ -127,7 +130,8 @@
 
     orderForm.reset();
     updateCalculator();
-    showToast(`Заявка ${order.id} отправлена! Чат с мастером открыт.`);
+    store.logVisit({ clientId, action: `Оформил заказ ${order.id} (${clientName})` });
+    showToast(`Заявка ${order.id} отправлена создателю!`);
     openPanel(clientChatPanel);
     renderClientChat();
   });
@@ -279,6 +283,7 @@
     } else {
       store.addMessage(order.id, 'client', text);
     }
+    store.logVisit({ clientId, action: `Написал сообщение: "${text.slice(0, 40)}"` });
     renderClientChat();
   });
 

@@ -48,6 +48,7 @@
   const clearVisitsBtn = document.getElementById('clearVisitsBtn');
   const allMessagesFeed = document.getElementById('allMessagesFeed');
   const allMessagesCount = document.getElementById('allMessagesCount');
+  const clearUnreadBtn = document.getElementById('clearUnreadBtn');
 
   function showToast(text) {
     toastEl.textContent = text;
@@ -189,11 +190,24 @@
         (m) => `
         <div class="msg ${m.sender === 'admin' ? 'user' : 'bot'}">
           <div>${escapeHtml(m.text).replace(/\n/g, '<br>')}</div>
-          <div class="msg-meta">${m.sender === 'admin' ? 'Вы (Админ)' : escapeHtml(order.clientName)} · ${formatTime(m.time)}</div>
+          <div class="msg-meta" style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+            <span>${m.sender === 'admin' ? 'Вы (Админ)' : escapeHtml(order.clientName)} · ${formatTime(m.time)}</span>
+            <button type="button" class="del-msg-btn" data-order-id="${order.id}" data-msg-id="${m.id}" title="Удалить сообщение" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-size:0.78rem; padding:0;">🗑️</button>
+          </div>
         </div>
       `
       )
       .join('');
+
+    adminChatMessages.querySelectorAll('.del-msg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        store.deleteMessage(btn.dataset.orderId, btn.dataset.msgId);
+        renderOrders();
+        renderActiveChat();
+        renderActivityView();
+        showToast('Сообщение удалено');
+      });
+    });
 
     adminChatMessages.scrollTop = adminChatMessages.scrollHeight;
   }
@@ -255,6 +269,13 @@
     showToast('Журнал посещений очищен');
   });
 
+  clearUnreadBtn.addEventListener('click', () => {
+    store.clearAllUnread();
+    renderOrders();
+    renderActivityView();
+    showToast('Все новые уведомления сброшены');
+  });
+
   function renderActivityView() {
     const visits = store.getVisits();
     visitsCount.textContent = visits.length;
@@ -288,6 +309,7 @@
         if (m.sender === 'client') {
           feed.push({
             orderId: o.id,
+            msgId: m.id,
             clientName: o.clientName,
             contact: o.contact,
             budget: o.budget,
@@ -315,14 +337,28 @@
             <div style="font-size: 0.8rem; color: var(--accent-secondary); margin-bottom: 6px;">
               ${escapeHtml(item.siteTypeLabel)} · ${escapeHtml(item.budget)} · ${escapeHtml(item.contact)}
             </div>
-            <div style="font-size: 0.86rem; color: var(--text-primary); margin-bottom: 8px;">
+            <div style="font-size: 0.86rem; color: var(--text-primary); margin-bottom: 10px;">
               ${escapeHtml(item.text).replace(/\n/g, '<br>')}
             </div>
-            <span style="font-size: 0.78rem; color: var(--accent-secondary);">Нажмите, чтобы открыть чат →</span>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.78rem; color: var(--accent-secondary);">Нажмите, чтобы открыть чат →</span>
+              <button type="button" class="btn btn-secondary btn-sm feed-del-btn" data-order-id="${item.orderId}" data-msg-id="${item.msgId}" style="padding: 4px 10px; font-size: 0.76rem; color: #fca5a5;">🗑️ Удалить</button>
+            </div>
           </div>
         `
         )
         .join('');
+
+      allMessagesFeed.querySelectorAll('.feed-del-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          store.deleteMessage(btn.dataset.orderId, btn.dataset.msgId);
+          renderOrders();
+          renderActivityView();
+          if (activeOrderId === btn.dataset.orderId) renderActiveChat();
+          showToast('Уведомление удалено');
+        });
+      });
 
       allMessagesFeed.querySelectorAll('.feed-jump').forEach((el) => {
         el.addEventListener('click', () => {

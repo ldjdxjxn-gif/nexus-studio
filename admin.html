@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — NEXUS STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px;
+      text-align: center;
+    }
+    .admin-shell {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+    .admin-shell.active {
+      display: flex;
+    }
+    .admin-topbar {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-glass);
+      background: rgba(6, 8, 19, 0.72);
+      backdrop-filter: blur(18px);
+    }
+    .admin-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      height: calc(100vh - 72px);
+    }
+    .sidebar-panel,
+    .workspace-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: 100%;
+    }
+    .sidebar-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-glass);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .orders-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-item {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-glass);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .order-item:hover {
+      background: rgba(124, 92, 255, 0.12);
+      border-color: rgba(124, 92, 255, 0.4);
+    }
+    .order-item.active {
+      background: rgba(124, 92, 255, 0.2);
+      border-color: var(--accent-secondary);
+    }
+    .order-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+    }
+    .st-new { background: rgba(0, 229, 255, 0.18); color: #67f3ff; }
+    .st-discussing { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .st-in_progress { background: rgba(124, 92, 255, 0.25); color: #c4b5fd; }
+    .st-done { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .unread-badge {
+      background: var(--accent-pink);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+    }
+    .chat-area-head {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-glass);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .order-meta-bar {
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border-glass);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      background: rgba(6, 8, 19, 0.4);
+    }
+    .admin-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .empty-state {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 32px;
+      color: var(--text-secondary);
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 15, 0.75);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: grid;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+    }
+    @media (max-width: 900px) {
+      .admin-main {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .sidebar-panel {
+        max-height: 320px;
+      }
+      .workspace-panel {
+        min-height: 520px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-scene">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="bg-grid"></div>
+    <canvas id="bg-canvas"></canvas>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="admin-login-wrap">
+    <form id="loginForm" class="glass-card login-card">
+      <div class="logo" style="justify-content: center; margin-bottom: 18px;">
+        <span class="logo-mark">N</span>
+        <span>ADMIN <span class="gradient-text">PANEL</span></span>
+      </div>
+      <h2 style="margin-bottom: 8px;">Приватный вход</h2>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 24px;">
+        Доступ только для владельца студии
+      </p>
+
+      <div class="form-group" style="text-align: left;">
+        <label for="loginUser">Логин</label>
+        <input id="loginUser" type="text" value="admin" required />
+      </div>
+      <div class="form-group" style="text-align: left;">
+        <label for="loginPass">Пароль</label>
+        <input id="loginPass" type="password" placeholder="Введите пароль" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+        🔐 Войти в панель
+      </button>
+
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 16px;">
+        Пароль по умолчанию: <code>studio2026</code> (можно сменить в настройках)
+      </p>
+      <a href="index.html" style="display: inline-block; margin-top: 12px; font-size: 0.85rem; color: var(--accent-secondary); text-decoration: none;">
+        ← Вернуться на сайт
+      </a>
+    </form>
+  </div>
+
+  <!-- Admin Workspace -->
+  <div id="adminShell" class="admin-shell">
+    <header class="admin-topbar">
+      <div class="logo">
+        <span class="logo-mark">N</span>
+        <span>NEXUS <span class="gradient-text">ADMIN</span></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button id="demoOrderBtn" class="btn btn-secondary btn-sm">+ Тест-клиент</button>
+        <button id="openSettingsBtn" class="btn btn-secondary btn-sm">⚙️ Настройки ИИ и доступа</button>
+        <a href="index.html" target="_blank" class="btn btn-secondary btn-sm">🌐 Открыть сайт</a>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm">Выйти</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- Left Sidebar: Orders / Clients -->
+      <aside class="glass-card sidebar-panel">
+        <div class="sidebar-head">
+          <strong>Клиенты и заказы</strong>
+          <span id="ordersCount" class="tag">0</span>
+        </div>
+        <div id="ordersList" class="orders-list"></div>
+      </aside>
+
+      <!-- Right Workspace: Chat & Details -->
+      <section class="glass-card workspace-panel">
+        <div id="emptyWorkspace" class="empty-state">
+          <div>
+            <div style="font-size: 2.5rem; margin-bottom: 10px;">💬</div>
+            <h3>Выберите клиента слева</h3>
+            <p style="max-width: 360px; margin-top: 6px;">
+              Здесь появятся детали заказа и живой чат с клиентом. Можете нажать «+ Тест-клиент» сверху, чтобы сразу проверить переписку.
+            </p>
+          </div>
+        </div>
+
+        <div id="activeChatWrap" style="display: none; flex-direction: column; height: 100%;">
+          <div class="chat-area-head">
+            <div>
+              <h3 id="chatClientName">Клиент</h3>
+              <div id="chatClientContact" style="font-size: 0.85rem; color: var(--accent-secondary);">@contact</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <select id="orderStatusSelect" style="width: auto; padding: 8px 12px; font-size: 0.85rem;">
+                <option value="new">Новый</option>
+                <option value="discussing">Обсуждение</option>
+                <option value="in_progress">В разработке</option>
+                <option value="done">Готов</option>
+              </select>
+              <button id="deleteOrderBtn" class="btn btn-secondary btn-sm" style="color: #fca5a5;">Удалить</button>
+            </div>
+          </div>
+
+          <div id="orderMetaBar" class="order-meta-bar"></div>
+
+          <div id="adminChatMessages" class="admin-chat-messages"></div>
+
+          <form id="adminReplyForm" class="chat-input-bar">
+            <input id="adminReplyInput" type="text" placeholder="Ответить клиенту..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Отправить ➤</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <form id="settingsForm" class="glass-card modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <h3>Настройки студии</h3>
+        <button type="button" id="closeSettingsBtn" class="chat-close">×</button>
+      </div>
+
+      <div class="form-group">
+        <label for="aiProviderSelect">Движок ИИ-консультанта на сайте</label>
+        <select id="aiProviderSelect">
+          <option value="builtin">Встроенная нейросеть (работает без ключей)</option>
+          <option value="gemini">Google Gemini API (свой ключ)</option>
+          <option value="openai">OpenAI GPT API (свой ключ)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="aiApiKeyInput">API-ключ (если выбран Gemini или OpenAI)</label>
+        <input id="aiApiKeyInput" type="password" placeholder="AIza... или sk-..." />
+      </div>
+
+      <div class="form-group">
+        <label for="newAdminPass">Новый пароль администратора (оставьте пустым, чтобы не менять)</label>
+        <input id="newAdminPass" type="password" placeholder="Новый пароль" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Сохранить настройки</button>
+    </form>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="bg-animation.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

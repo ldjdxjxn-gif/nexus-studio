@@ -416,7 +416,33 @@
     showToast('✅ Настройки сохранены');
   });
 
-  // Real-time sync
+  // Real-time sync + polling fallback (guarantees all orders & messages arrive)
+  let lastOrderCount = store.getOrders().length;
+  let lastMsgTotal = store.getOrders().reduce((sum, o) => sum + (o.messages ? o.messages.length : 0), 0);
+
+  function syncAdminState(fromEvent) {
+    if (sessionStorage.getItem(store.KEYS.ADMIN_AUTH) !== '1') return;
+    const orders = store.getOrders();
+    const totalMsgs = orders.reduce((sum, o) => sum + (o.messages ? o.messages.length : 0), 0);
+    const totalUnread = orders.reduce((sum, o) => sum + (o.unreadByAdmin || 0), 0);
+
+    document.title = totalUnread > 0 ? `(${totalUnread}) Админ-панель — NEXUS STUDIO` : 'Админ-панель — NEXUS STUDIO';
+
+    if (orders.length > lastOrderCount) {
+      showToast('🆕 Пришёл новый заказ от клиента!');
+    } else if (totalMsgs > lastMsgTotal && !fromEvent) {
+      showToast('💬 Новое сообщение от клиента!');
+    }
+
+    if (fromEvent || orders.length !== lastOrderCount || totalMsgs !== lastMsgTotal) {
+      lastOrderCount = orders.length;
+      lastMsgTotal = totalMsgs;
+      renderOrders();
+      renderActivityView();
+      if (activeOrderId) renderActiveChat();
+    }
+  }
+
   store.subscribe((evt) => {
     if (evt.type === 'new_message' && evt.payload?.sender === 'client') {
       if (evt.payload.orderId === activeOrderId) {
@@ -425,10 +451,10 @@
         showToast('💬 Новое сообщение от клиента!');
       }
     }
-    renderOrders();
-    renderActivityView();
-    if (activeOrderId) renderActiveChat();
+    syncAdminState(true);
   });
+
+  setInterval(() => syncAdminState(false), 1500);
 
   checkAuth();
 })();

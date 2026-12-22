@@ -306,7 +306,10 @@
       <section class="glass-card sidebar-panel">
         <div class="sidebar-head">
           <strong>📨 Все заказы и сообщения покупателей</strong>
-          <span id="allMessagesCount" class="tag">0</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="allMessagesCount" class="tag">0</span>
+            <button id="clearUnreadBtn" class="btn btn-secondary btn-sm" style="padding: 5px 10px; font-size: 0.76rem;">🔕 Сбросить новые</button>
+          </div>
         </div>
         <div id="allMessagesFeed" class="orders-list"></div>
       </section>
